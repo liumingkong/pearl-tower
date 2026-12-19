@@ -3,7 +3,11 @@ const ease=n=>{n=clamp(n);return n*n*(3-2*n);};
 export const DISASTER_START=74,REBUILD_START=100,STORY_DELAY=40;
 // Existing scene animation clocks restart at construction's beginning after the disaster.
 // Narration, chapters and the playback clock always use the real story time.
-export function sceneTime(t){return t>=180?t-STORY_DELAY-54:t>=126?84:t>=REBUILD_START?t-STORY_DELAY:Math.min(t,DISASTER_START);}
+export function sceneTime(t){
+ if(t>=238)return t-STORY_DELAY-78;
+ if(t>=214)return 120;
+ return t>=180?t-STORY_DELAY-54:t>=126?84:t>=REBUILD_START?t-STORY_DELAY:Math.min(t,DISASTER_START);
+}
 export function disasterAt(t){
  const active=t>=74&&t<100;
  const collapse=active?ease((t-77)/10):0;

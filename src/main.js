@@ -1,3 +1,4 @@
+import {catAt, catRobotAt, drawCat} from './cat.js';
 import {geologyAt,drawGeology,meteorRobotAt} from './geology.js';
 import {sceneTime,disasterAt} from './disaster-state.js';
 import {drawDisaster} from './disaster.js';
@@ -185,9 +186,9 @@ function robots(t,back){
  if(t<12)return;
  const hazard=disasterAt(time);if(hazard.evacuation>=1)return;
  for(const unit of armyAt(t).filter(r=>(t>=126?false:r.back)===back).sort((a,b)=>a.y-b.y)){
-  const rider=meteorRobotAt(boardingRobot(unit,t),time);if(rider.boarded)continue;
+  const rider=catRobotAt(meteorRobotAt(boardingRobot(unit,t),time),time);if(rider.boarded)continue;
   const {y,id:i}=rider,x=rider.x+(rider.x<764?-1:1)*hazard.evacuation*1000,size=back?.72:.87;
-  ctx.save();ctx.globalAlpha=rider.alpha;ctx.translate(x,y);ctx.scale(size,size);robot(0,0,t>=60?'#a5dc99':['#c4d8c3','#e1b7a7','#b2bed5'][i%3],t,i,t>=60);
+  ctx.save();ctx.globalAlpha=rider.alpha;ctx.translate(x,y);ctx.rotate(rider.rotation??0);ctx.scale(size,size);robot(0,0,t>=60?'#a5dc99':['#c4d8c3','#e1b7a7','#b2bed5'][i%3],t,i,t>=60);
   const direction=Math.atan2(450-y,764-x);
   ctx.save();ctx.translate(0,-22);ctx.rotate(direction);rect(-10,-6,29,12,t>=60?'#629e6d':'#8299a6',4);rect(13,-7,7,14,t>=60?'#bcf6a8':'#c8d2cd',2);ctx.restore();ctx.restore();
  }
@@ -257,7 +258,7 @@ function ui(){
  const s=storyAt(time),battle=battleAt(time),t=sceneTime(time),hazard=disasterAt(time),geology=geologyAt(time);
  $('#tower-health').textContent=Math.round(battle.tower*100);$('#wall-health').textContent=Math.round(battle.wall*100);$('.health i').style.width=`${battle.tower*100}%`;
  $('#loop-count').textContent=`第 ${loopCount} 轮 · 自动循环`;
- $('#battle-status').textContent=geology.active?(geology.meteorActive?(geology.impact?'陨石大坑 · 火山猛烈喷发':'陨石接近地球 · 防护罩就绪'):geology.eruption>0?'火山喷发 · 高塔与外墙完好':'板块挤压 · 东方明珠屹立不倒'):hazard.active?(time<78?'大地震 · 施工人员撤离':time<82?'地震摧毁施工中的高塔':time<94?'海啸冲毁工地 · 再次成为废墟':'海水退去 · 准备再次重建'):t>=160?'机器人军团已进入太空 · 24 / 24':t>=146?'航天飞机与火箭升空':t>=120?`登舱 ${voyageAt(t).boarded} / 24 · 向宇宙出发`:t>=113?'火龙停火 · 东方明珠屹立不倒':t>=92?'火焰被挡住 · 高塔完好':t>=86?'巨型火龙登场 · 高塔已加固':battle.restored?'重建完成 · 东方明珠屹立不倒':t>=80?'防护罩正在恢复':t>=68?'吊车吊装 · 工人安装':t>=64?'运送材料 · 工人砌墙':battle.rebuilding?'工程队进场 · 清理废墟':battle.ruined?'高塔与外墙已倒塌':t>=44?'高塔正在倒塌':t>=34?'外墙正在坍塌':t>=31?'防护罩破裂':t>=20?'军团正在围攻':'等待军团到来';
+ $('#battle-status').textContent=catAt(time).active?'小猫来访 · 高塔完好':geology.active?(geology.meteorActive?(geology.impact?'陨石大坑 · 火山猛烈喷发':'陨石接近地球 · 防护罩就绪'):geology.eruption>0?'火山喷发 · 高塔与外墙完好':'板块挤压 · 东方明珠屹立不倒'):hazard.active?(time<78?'大地震 · 施工人员撤离':time<82?'地震摧毁施工中的高塔':time<94?'海啸冲毁工地 · 再次成为废墟':'海水退去 · 准备再次重建'):t>=160?'机器人军团已进入太空 · 24 / 24':t>=146?'航天飞机与火箭升空':t>=120?`登舱 ${voyageAt(t).boarded} / 24 · 向宇宙出发`:t>=113?'火龙停火 · 东方明珠屹立不倒':t>=92?'火焰被挡住 · 高塔完好':t>=86?'巨型火龙登场 · 高塔已加固':battle.restored?'重建完成 · 东方明珠屹立不倒':t>=80?'防护罩正在恢复':t>=68?'吊车吊装 · 工人安装':t>=64?'运送材料 · 工人砌墙':battle.rebuilding?'工程队进场 · 清理废墟':battle.ruined?'高塔与外墙已倒塌':t>=44?'高塔正在倒塌':t>=34?'外墙正在坍塌':t>=31?'防护罩破裂':t>=20?'军团正在围攻':'等待军团到来';
  $('#time').textContent=`${String(Math.floor(time/60)).padStart(2,'0')}:${String(Math.floor(time%60)).padStart(2,'0')}`;
  $('#progress-fill').style.width=`${time/DURATION*100}%`;
  $('#caption').textContent=s.caption;$('#speaker').textContent=s.speaker;
@@ -298,6 +299,6 @@ function frame(now){const dt=last?Math.min((now-last)/1000,.06):0;last=now;fxTim
  ctx.save();ctx.translate(Math.sin(time*37)*shake,Math.cos(time*31)*shake*.55);ctx.translate(120*camera,140*camera);ctx.scale(1-camera*.18,1-camera*.18);
  background(t);garden(t);fireworks();drawGeology(time,ctx,{path,ellipse,line,rect,text,glow,star},'back');drawDisaster(time,ctx,{path,ellipse,line,text,glow},'back');drawDragon(t,ctx,{path,ellipse,line,glow,text});robots(t,true);constructionLayer(t,'back');
  if(hazard.active)damagedConstruction(time);else{tower(t);wall(t);}
- visitors(t);constructionLayer(t,'front');drawVoyage(t,ctx,{path,ellipse,line,glow,text,rect});robots(t,false);bombardment(t);if(!hazard.active)grassVolley(t);dragonFire(t,ctx,{ellipse,line,glow,star});drawGeology(time,ctx,{path,ellipse,line,rect,text,glow,star},'front');drawDisaster(time,ctx,{path,ellipse,line,text,glow},'front');ctx.restore();drawSpace(t,ctx,{path,ellipse,line,glow,text,rect,star});if(voyageAt(t).space>0)fireworks();
+ visitors(t);constructionLayer(t,'front');if(!catAt(time).active)drawVoyage(t,ctx,{path,ellipse,line,glow,text,rect});robots(t,false);drawCat(time,ctx,{ellipse,line,path,star});bombardment(t);if(!hazard.active)grassVolley(t);dragonFire(t,ctx,{ellipse,line,glow,star});drawGeology(time,ctx,{path,ellipse,line,rect,text,glow,star},'front');drawDisaster(time,ctx,{path,ellipse,line,text,glow},'front');ctx.restore();drawSpace(t,ctx,{path,ellipse,line,glow,text,rect,star});if(voyageAt(t).space>0)fireworks();
  storyAudio.sync(time,playing,!document.hidden);ui();requestAnimationFrame(frame);}
 resize();ui();requestAnimationFrame(frame);

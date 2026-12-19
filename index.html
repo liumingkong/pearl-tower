@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b38"><title>奇遇东方明珠 · 时空小剧场</title><link rel="stylesheet" href="./src/style.css"></head>
+<body>
+<main class="theater">
+  <header><div class="brand"><span class="brand-icon">✦</span><div><div class="eyebrow">时 空 小 剧 场</div><h1>奇遇东方明珠<span>机器人军团 · 毁灭与重建</span></h1></div></div><div class="header-actions"><span class="tag">儿童动画 · 274 秒循环</span><button id="sound" class="sound-toggle" aria-label="开启音乐与解说" aria-pressed="false">♫ 开启声音</button><details class="audio-settings"><summary>音量</summary><div class="audio-controls"><label for="voice-volume">解说 <output id="voice-value">90%</output></label><input id="voice-volume" type="range" min="0" max="100" value="90"><label for="music-volume">音乐 <output id="music-value">18%</output></label><input id="music-volume" type="range" min="0" max="100" value="18"><small>解说时自动压低音乐</small></div></details><button id="fullscreen" class="icon-button" aria-label="全屏观看" title="全屏观看">⛶</button></div></header>
+  <section class="stage" aria-label="东方明珠动画场景">
+    <canvas id="scene" aria-label="古人撤离后，24 台扫地机器人包围东方明珠，发射导弹击破防护罩，炸塌外墙，高塔分段倒塌成废墟；随后挖掘机、运料车、搅拌车、吊车和建筑工人重建外墙与高塔，机器人在外围观看并发射草团绿化。施工途中发生地震与海啸，工程队和机器人撤离，未完工的塔与墙再次被摧毁；灾害退去后，工程队重新建设并最终建成。随后发生板块挤压和童话火山喷发，但东方明珠与外墙始终完好。随后陨石撞击远处地面，砸出大坑，引发更猛烈的童话火山喷发，高塔依然完好。随后比高塔更高的大火龙喷火，巨脸从下方升起，防护罩挡住烈焰，东方明珠屹立不倒；随后航天飞机和火箭接走24台机器人，飞入外太空，自动循环。"></canvas>
+    <div class="scene-meta"><span class="live-star">✧</span><span id="chapter-label">第一幕 · 远方的客人</span></div>
+    <div class="protection"><span class="shield-icon">◇</span><div>高塔 <strong><b id="tower-health">100</b><span>%</span></strong> · 外墙 <strong><b id="wall-health">100</b><span>%</span></strong></div><span class="health"><i></i></span></div>
+    <div id="audio-status" class="audio-status" role="status">点击「开启声音」，听音乐和中文解说</div><div id="loop-count" class="loop-count">第 1 轮 · 自动循环</div><div id="battle-status" class="battle-status" aria-live="polite">等待军团到来</div><div class="scene-hint">轻点夜空，也能放烟花 ✦</div>
+    <div class="caption" aria-live="polite"><span id="speaker">时空小导游</span><p id="caption">一扇时空门打开了，古代的朋友来到黄浦江边……</p></div>
+  </section>
+  <footer>
+    <div class="playback"><button id="play" class="play-button" aria-label="暂停动画">Ⅱ</button><button id="replay" class="replay-button" aria-label="重新播放"><span>↺</span> 重播</button><span class="clock"><span id="time">00:00</span><span> / 04:34</span></span><div class="progress"><div id="progress-fill"></div></div><button id="firework" class="firework-button">✦ 放烟花</button></div>
+    <nav class="chapters" aria-label="选择故事章节"><button data-time="0" class="active"><span>01</span> 古人来做客</button><button data-time="12"><span>02</span> 军团包围</button><button data-time="24"><span>03</span> 突破防线</button><button data-time="44"><span>04</span> 高塔倒塌</button><button data-time="60"><span>05</span> 工程队重建</button><button data-time="74"><span>06</span> 地震与海啸</button><button data-time="100"><span>07</span> 再次重建</button><button data-time="126"><span>08</span> 板块与火山</button><button data-time="156"><span>09</span> 陨石撞击</button><button data-time="180"><span>10</span> 巨龙喷火</button><button data-time="214"><span>11</span> 向宇宙出发</button></nav>
+  </footer>
+</main><script type="module" src="./src/main.js"></script>
+</body></html>

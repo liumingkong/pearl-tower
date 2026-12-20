@@ -1,3 +1,4 @@
+import {drawMoon, moonStatus} from './moon.js';
 import {catAt, catRobotAt, drawCat} from './cat.js';
 import {geologyAt,drawGeology,meteorRobotAt} from './geology.js';
 import {sceneTime,disasterAt} from './disaster-state.js';
@@ -5,8 +6,8 @@ import {drawDisaster} from './disaster.js';
 import {voyageAt,boardingRobot,drawVoyage,drawSpace} from './voyage.js';
 import {dragonAt,drawDragon,dragonFire} from './dragon.js';
 import {constructionAt,towerLiftAt,towerSections,drawConstruction} from './construction.js';
-import {StoryAudio} from './audio.js?v=2';
-import {DURATION,storyAt,clamp,ease,battleAt,armyAt,advanceStory,grassShotAt} from './story.js';
+import {StoryAudio} from './audio.js?v=3';
+import {DURATION,MOON_START,storyAt,clamp,ease,battleAt,armyAt,advanceStory,grassShotAt} from './story.js';
 const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
 const $=s=>document.querySelector(s);
 const storyAudio=new StoryAudio(message=>{$('#audio-status').textContent=message;});
@@ -255,10 +256,12 @@ let fxTime=0;
 function burst(x=250+Math.random()*960,y=100+Math.random()*240){bursts.push({x,y,born:fxTime,color:palette[Math.floor(Math.random()*palette.length)],seed:Math.random()*7});bursts=bursts.slice(-24);chime();}
 function fireworks(){bursts=bursts.filter(b=>fxTime-b.born<2.8);for(const b of bursts){const age=fxTime-b.born;if(age<.35){const p=age/.35;line(b.x,b.y+200*(1-p),b.x,b.y+200*(1-p)+24,'#f7daa1',2);continue}const a=age-.35;ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<36;i++){const theta=i/36*Math.PI*2+b.seed,r=(1-Math.exp(-a*1.8))*(i%2?90:65),x=b.x+Math.cos(theta)*r,y=b.y+Math.sin(theta)*r+a*a*15;ctx.globalAlpha=clamp(1-a/2.3);line(x-Math.cos(theta)*6,y-Math.sin(theta)*6,x,y,b.color,2);ellipse(x,y,1.8,1.8,'#ffebc9');}glow(b.x,b.y,60,'#ffc99c09');ctx.restore()}}
 function ui(){
+ const onMoon=time>=MOON_START;
+ $('.protection').hidden=onMoon;
  const s=storyAt(time),battle=battleAt(time),t=sceneTime(time),hazard=disasterAt(time),geology=geologyAt(time);
  $('#tower-health').textContent=Math.round(battle.tower*100);$('#wall-health').textContent=Math.round(battle.wall*100);$('.health i').style.width=`${battle.tower*100}%`;
  $('#loop-count').textContent=`第 ${loopCount} 轮 · 自动循环`;
- $('#battle-status').textContent=catAt(time).active?'小猫来访 · 高塔完好':geology.active?(geology.meteorActive?(geology.impact?'陨石大坑 · 火山猛烈喷发':'陨石接近地球 · 防护罩就绪'):geology.eruption>0?'火山喷发 · 高塔与外墙完好':'板块挤压 · 东方明珠屹立不倒'):hazard.active?(time<78?'大地震 · 施工人员撤离':time<82?'地震摧毁施工中的高塔':time<94?'海啸冲毁工地 · 再次成为废墟':'海水退去 · 准备再次重建'):t>=160?'机器人军团已进入太空 · 24 / 24':t>=146?'航天飞机与火箭升空':t>=120?`登舱 ${voyageAt(t).boarded} / 24 · 向宇宙出发`:t>=113?'火龙停火 · 东方明珠屹立不倒':t>=92?'火焰被挡住 · 高塔完好':t>=86?'巨型火龙登场 · 高塔已加固':battle.restored?'重建完成 · 东方明珠屹立不倒':t>=80?'防护罩正在恢复':t>=68?'吊车吊装 · 工人安装':t>=64?'运送材料 · 工人砌墙':battle.rebuilding?'工程队进场 · 清理废墟':battle.ruined?'高塔与外墙已倒塌':t>=44?'高塔正在倒塌':t>=34?'外墙正在坍塌':t>=31?'防护罩破裂':t>=20?'军团正在围攻':'等待军团到来';
+ $('#battle-status').textContent=onMoon?moonStatus(time):catAt(time).active?'小猫来访 · 高塔完好':geology.active?(geology.meteorActive?(geology.impact?'陨石大坑 · 火山猛烈喷发':'陨石接近地球 · 防护罩就绪'):geology.eruption>0?'火山喷发 · 高塔与外墙完好':'板块挤压 · 东方明珠屹立不倒'):hazard.active?(time<78?'大地震 · 施工人员撤离':time<82?'地震摧毁施工中的高塔':time<94?'海啸冲毁工地 · 再次成为废墟':'海水退去 · 准备再次重建'):t>=160?'机器人军团已进入太空 · 24 / 24':t>=146?'航天飞机与火箭升空':t>=120?`登舱 ${voyageAt(t).boarded} / 24 · 向宇宙出发`:t>=113?'火龙停火 · 东方明珠屹立不倒':t>=92?'火焰被挡住 · 高塔完好':t>=86?'巨型火龙登场 · 高塔已加固':battle.restored?'重建完成 · 东方明珠屹立不倒':t>=80?'防护罩正在恢复':t>=68?'吊车吊装 · 工人安装':t>=64?'运送材料 · 工人砌墙':battle.rebuilding?'工程队进场 · 清理废墟':battle.ruined?'高塔与外墙已倒塌':t>=44?'高塔正在倒塌':t>=34?'外墙正在坍塌':t>=31?'防护罩破裂':t>=20?'军团正在围攻':'等待军团到来';
  $('#time').textContent=`${String(Math.floor(time/60)).padStart(2,'0')}:${String(Math.floor(time%60)).padStart(2,'0')}`;
  $('#progress-fill').style.width=`${time/DURATION*100}%`;
  $('#caption').textContent=s.caption;$('#speaker').textContent=s.speaker;
@@ -295,10 +298,15 @@ function damagedConstruction(t){
 }
 function frame(now){const dt=last?Math.min((now-last)/1000,.06):0;last=now;fxTime+=dt;const next=advanceStory(time,dt,playing);time=next.time;if(next.loops){loopCount+=next.loops;bursts=[];lastAuto=-1;}const auto=Math.floor(time/3.5);if(playing&&time<12&&auto!==lastAuto){lastAuto=auto;burst([480,1030,240][auto%3],100+Math.random()*200)}
  const d=Math.min(devicePixelRatio||1,2);ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,viewW,viewH);const bg=ctx.createLinearGradient(0,0,0,viewH);bg.addColorStop(0,'#101e3c');bg.addColorStop(1,'#172e45');ctx.fillStyle=bg;ctx.fillRect(0,0,viewW,viewH);ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);
+ if(time>=MOON_START){
+  drawMoon(time,ctx,{path,ellipse,line,rect,text,glow,star});
+  fireworks();
+ }else{
  const t=sceneTime(time),hazard=disasterAt(time),dragon=dragonAt(t),camera=dragon.camera,shake=dragon.shake+hazard.shake;
  ctx.save();ctx.translate(Math.sin(time*37)*shake,Math.cos(time*31)*shake*.55);ctx.translate(120*camera,140*camera);ctx.scale(1-camera*.18,1-camera*.18);
  background(t);garden(t);fireworks();drawGeology(time,ctx,{path,ellipse,line,rect,text,glow,star},'back');drawDisaster(time,ctx,{path,ellipse,line,text,glow},'back');drawDragon(t,ctx,{path,ellipse,line,glow,text});robots(t,true);constructionLayer(t,'back');
  if(hazard.active)damagedConstruction(time);else{tower(t);wall(t);}
  visitors(t);constructionLayer(t,'front');if(!catAt(time).active)drawVoyage(t,ctx,{path,ellipse,line,glow,text,rect});robots(t,false);drawCat(time,ctx,{ellipse,line,path,star});bombardment(t);if(!hazard.active)grassVolley(t);dragonFire(t,ctx,{ellipse,line,glow,star});drawGeology(time,ctx,{path,ellipse,line,rect,text,glow,star},'front');drawDisaster(time,ctx,{path,ellipse,line,text,glow},'front');ctx.restore();drawSpace(t,ctx,{path,ellipse,line,glow,text,rect,star});if(voyageAt(t).space>0)fireworks();
+ }
  storyAudio.sync(time,playing,!document.hidden);ui();requestAnimationFrame(frame);}
 resize();ui();requestAnimationFrame(frame);

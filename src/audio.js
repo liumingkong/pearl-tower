@@ -1,4 +1,4 @@
-import {narrationCues, cueAt, defaultMix, musicGain} from './audio-design.js?v=2';
+import {narrationCues, cueAt, defaultMix, musicGain} from './audio-design.js?v=3';
 
 const MUSIC_URL = './assets/audio/music.wav';
 const RETRY_DELAY = 2000;
@@ -75,7 +75,7 @@ export class StoryAudio {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
       try {
-        const response = await fetch(url + '?v=cat-audio-2', {signal: controller.signal});
+        const response = await fetch(url + '?v=moon-audio-3', {signal: controller.signal});
         if (!response.ok) throw new Error('音频文件加载失败');
         const bytes = await response.arrayBuffer();
         this.buffers.set(url, await this.ctx.decodeAudioData(bytes));

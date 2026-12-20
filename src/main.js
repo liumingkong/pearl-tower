@@ -5,7 +5,7 @@ import {drawDisaster} from './disaster.js';
 import {voyageAt,boardingRobot,drawVoyage,drawSpace} from './voyage.js';
 import {dragonAt,drawDragon,dragonFire} from './dragon.js';
 import {constructionAt,towerLiftAt,towerSections,drawConstruction} from './construction.js';
-import {StoryAudio} from './audio.js';
+import {StoryAudio} from './audio.js?v=2';
 import {DURATION,storyAt,clamp,ease,battleAt,armyAt,advanceStory,grassShotAt} from './story.js';
 const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
 const $=s=>document.querySelector(s);
@@ -265,8 +265,8 @@ function ui(){
  if(chapter!==s.index){chapter=s.index;$('#chapter-label').textContent=s.title;document.querySelectorAll('[data-time]').forEach((b,i)=>{b.classList.toggle('active',i===chapter);b.setAttribute('aria-current',i===chapter?'step':'false')})}
  $('#play').textContent=playing?'Ⅱ':'▶';$('#play').setAttribute('aria-label',playing?'暂停动画':'播放动画');
 }
-function seek(t){time=t;lastAuto=-1;bursts=[];playing=true;ui()}
-$('#play').onclick=()=>{playing=!playing;ui()};$('#replay').onclick=()=>{loopCount=1;seek(0)};
+function seek(t){time=t;lastAuto=-1;bursts=[];playing=true;storyAudio.resumeFromGesture();ui()}
+$('#play').onclick=()=>{playing=!playing;if(playing)storyAudio.resumeFromGesture();ui()};$('#replay').onclick=()=>{loopCount=1;seek(0)};
 $('#firework').onclick=()=>{burst();burst(300+Math.random()*850,120+Math.random()*160)};
 $('#sound').onclick=async()=>{
  const button=$('#sound');button.disabled=true;
